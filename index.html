@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HSK 1–6 Vocabulary Studio — Smart Edition</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">汉</div>
+        <div>
+          <h1>HSK 1–6 Vocabulary Studio</h1>
+          <p class="subtitle">SRS thông minh · Họ từ & bộ thủ · Nghe & điền ngữ cảnh · Dàn ý phản xạ</p>
+        </div>
+      </div>
+
+      <div class="stats-bar" id="statsBar">
+        <div class="stat-pill"><span>Tổng từ</span><strong id="statTotal">0</strong></div>
+        <div class="stat-pill"><span>Đã thuộc</span><strong id="statMastered">0</strong></div>
+        <div class="stat-pill accent"><span>Cần ôn hôm nay</span><strong id="statDue">0</strong></div>
+        <div class="stat-pill warn"><span>Từ dễ nhầm</span><strong id="statLeech">0</strong></div>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="explore">Khám phá & Họ từ</button>
+      <button class="tab-btn" data-tab="srs">Ôn tập SRS</button>
+      <button class="tab-btn" data-tab="cloze">Luyện ngữ cảnh (Cloze)</button>
+      <button class="tab-btn" data-tab="outline">Dàn ý nói/viết</button>
+      <button class="tab-btn" data-tab="data">Nạp & Ánh xạ dữ liệu</button>
+    </nav>
+
+    <main class="content">
+      <!-- TAB 1: EXPLORE -->
+      <section class="tab-panel active" id="tab-explore">
+        <div class="toolbar">
+          <div class="level-group" id="levelGroup">
+            <button class="chip active" data-level="ALL">Tất cả</button>
+            <button class="chip" data-level="1">HSK 1</button>
+            <button class="chip" data-level="2">HSK 2</button>
+            <button class="chip" data-level="3">HSK 3</button>
+            <button class="chip" data-level="4">HSK 4</button>
+            <button class="chip" data-level="5">HSK 5</button>
+            <button class="chip" data-level="6">HSK 6</button>
+          </div>
+
+          <div class="toolbar-actions">
+            <select id="topicSelect" aria-label="Chủ đề / Sheet">
+              <option value="ALL">Tất cả nguồn / Sheet</option>
+            </select>
+            <select id="statusFilter" aria-label="Trạng thái học">
+              <option value="ALL">Mọi trạng thái</option>
+              <option value="DUE">Cần ôn hôm nay</option>
+              <option value="NEW">Từ mới</option>
+              <option value="LEECH">Từ dễ nhầm (Leech)</option>
+              <option value="MASTERED">Đã thuộc</option>
+            </select>
+            <button class="btn ghost" id="togglePinyinBtn">Ẩn/Hiện Pinyin</button>
+          </div>
+        </div>
+
+        <div class="search-row">
+          <input type="search" id="searchInput" placeholder="Tìm chữ Hán, Pinyin, nghĩa tiếng Việt, bộ thủ hoặc câu ví dụ..." />
+          <button class="btn primary" id="startQueueFromFilterBtn">Học bộ lọc này (SRS)</button>
+        </div>
+
+        <div class="split-layout">
+          <div class="word-list" id="wordList"></div>
+          <aside class="detail-card" id="detailCard">
+            <p class="muted">Chọn một từ bên trái để xem phân tích gốc từ, họ từ liên quan và nghe phát âm.</p>
+          </aside>
+        </div>
+      </section>
+
+      <!-- TAB 2: SRS -->
+      <section class="tab-panel" id="tab-srs">
+        <div class="srs-header">
+          <div class="srs-modes">
+            <button class="chip active" data-srs-mode="DUE">Hàng đợi hôm nay</button>
+            <button class="chip" data-srs-mode="LEECH">Trị từ dễ nhầm</button>
+            <button class="chip" data-srs-mode="RANDOM">Trộn ngẫu nhiên</button>
+          </div>
+          <div class="srs-progress" id="srsProgress">0 / 0</div>
+        </div>
+
+        <div class="flashcard" id="flashcard">
+          <div class="flashcard-top">
+            <span class="badge" id="fcLevel">HSK</span>
+            <span class="muted" id="fcMeta">Chưa có dữ liệu</span>
+          </div>
+          <div class="fc-hanzi" id="fcHanzi">汉</div>
+          <div class="fc-pinyin" id="fcPinyin">pinyin</div>
+          <div class="fc-actions">
+            <button class="btn ghost" id="speakBtn">🔊 Nghe (zh-CN)</button>
+            <button class="btn primary" id="revealBtn">Hiện nghĩa & phân tích (Space)</button>
+          </div>
+          <div class="fc-back hidden" id="fcBack">
+            <div class="fc-meaning" id="fcMeaning"></div>
+            <div class="fc-example" id="fcExample"></div>
+            <div class="fc-family" id="fcFamily"></div>
+          </div>
+        </div>
+
+        <div class="rating-row" id="ratingRow">
+          <button class="btn danger" data-quality="1">1 · Quên (Học lại)</button>
+          <button class="btn warn" data-quality="3">2 · Khó</button>
+          <button class="btn primary" data-quality="4">3 · Tốt</button>
+          <button class="btn success" data-quality="5">4 · Dễ</button>
+        </div>
+      </section>
+
+      <!-- TAB 3: CLOZE -->
+      <section class="tab-panel" id="tab-cloze">
+        <div class="cloze-card">
+          <div class="row-between">
+            <span class="badge" id="clozeBadge">Ngữ cảnh & Phản xạ</span>
+            <button class="btn ghost" id="clozeSpeakBtn">🔊 Nghe câu</button>
+          </div>
+          <p class="cloze-prompt" id="clozeSentence">Đang tải câu luyện tập...</p>
+          <p class="muted" id="clozeHint"></p>
+          <div class="search-row">
+            <input type="text" id="clozeInput" placeholder="Nhập chữ Hán hoặc Pinyin..." autocomplete="off" />
+            <button class="btn primary" id="clozeCheckBtn">Kiểm tra</button>
+            <button class="btn ghost" id="clozeNextBtn">Câu tiếp</button>
+          </div>
+          <div class="feedback" id="clozeFeedback"></div>
+        </div>
+      </section>
+
+      <!-- TAB 4: OUTLINE -->
+      <section class="tab-panel" id="tab-outline">
+        <div class="outline-grid">
+          <div class="panel-box">
+            <h3>Tạo dàn ý từ khóa (Nói / HSKK / Viết)</h3>
+            <label class="field">
+              <span>Chủ đề</span>
+              <input type="text" id="outlineTopic" placeholder="VD: Học ngoại ngữ, Áp lực công việc, Môi trường sống..." />
+            </label>
+            <label class="field">
+              <span>Từ khóa mục tiêu (cách nhau bởi dấu phẩy hoặc khoảng trắng)</span>
+              <textarea id="outlineKeywords" rows="3" placeholder="VD: 坚持, 效率, 积累, 瓶颈"></textarea>
+            </label>
+            <div class="row-gap">
+              <button class="btn primary" id="buildOutlineBtn">Sinh khung dàn ý</button>
+              <button class="btn ghost" id="printOutlineBtn">In / Lưu gọn A4</button>
+            </div>
+          </div>
+          <div class="panel-box printable" id="outlineOutput">
+            <h3>Khung dàn ý 2.5 phút</h3>
+            <p class="muted">Nhập chủ đề và từ khóa để tự ghép ví dụ/nghĩa từ kho 5.000 từ của bạn.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: DATA & MAPPING -->
+      <section class="tab-panel" id="tab-data">
+        <div class="panel-box">
+          <h3>Nạp lại `hsk-data.json` hoặc ánh xạ tên cột (chống lỗi `undefined`)</h3>
+          <p class="muted">
+            Hệ thống mặc định đọc <code>./hsk-data.json</code>. Nếu file JSON của bạn có tên cột riêng (VD: <code>Từ vựng</code>, <code>Phiên âm</code>, <code>Nghĩa Việt</code>), hãy chọn đúng cột bên dưới rồi bấm <strong>Áp dụng ánh xạ</strong>.
+          </p>
+
+          <div class="row-gap wrap">
+            <button class="btn primary" id="reloadJsonBtn">Tải lại hsk-data.json</button>
+            <label class="btn ghost file-btn">
+              Chọn file JSON cục bộ
+              <input type="file" id="localJsonInput" accept=".json" hidden />
+            </label>
+            <button class="btn ghost" id="exportProgressBtn">Xuất tiến độ SRS (.json)</button>
+            <button class="btn danger" id="resetProgressBtn">Xóa tiến độ</button>
+          </div>
+
+          <div class="mapping-grid" id="mappingGrid"></div>
+          <div class="row-gap">
+            <button class="btn success" id="applyMappingBtn">Áp dụng ánh xạ</button>
+            <span class="muted" id="detectedKeysInfo"></span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
